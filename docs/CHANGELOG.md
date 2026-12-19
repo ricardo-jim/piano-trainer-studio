@@ -1,5 +1,9 @@
 # Change history and future update records
 
+## December 19, 2026 — Follow Me practices one or both hands
+
+Follow Me no longer forces exactly one practiced hand. The Practice menu now has independent Left and Right checkboxes, at least one stays selected, and score playback covers any hand that is not practiced. With both hands practiced the note beside **App plays** reads **Accompaniment only** when an accompaniment role is assigned and plays, otherwise **Nothing**. One-hand behavior, including one-hand early-input handling, is unchanged. [Follow Me hand checks](../tests/follow-both-hands.cjs), [practice menu check](../tests/practice-ui-browser.cjs). Not tested on MIDI hardware.
+
 ## December 18, 2026 — PDF line edges and gaps
 
 In [Mark measures](COMPANION_PDF.md#after-saving-boxes), trim either end of a printed line or tap a shared divider to leave a gap between measures. Beat estimates follow the edited boxes. Score timing and measure numbers stay the same.
