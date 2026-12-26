@@ -26,9 +26,10 @@
     </style>
     <script>
         window.__PT_READY__ = (async () => {
-            const FALLBACK_ASSET_VERSION = '1.64';
+            const FALLBACK_ASSET_VERSION = '1.66';
             // Keep cached scripts and styles in sync when main ships between releases.
-            const ASSET_REVISION = 'auto-fit-20261218';
+            const ASSET_REVISION = 'expressive-12007cb';
+            window.__PT_ASSET_REVISION__ = ASSET_REVISION;
             const controller = new AbortController();
             const timeout = setTimeout(() => controller.abort(), 3000);
             let manifest;
@@ -56,11 +57,13 @@
             for (const name of [
                 'pdf-audiveris', 'pdf-barline-controls', 'pdf-beat-anchors', 'pdf-beat-placement',
                 'pdf-box-review', 'pdf-row-repair', 'pdf-column-match', 'pdf-desktop-analysis', 'pdf-editor-layout',
+                'pdf-browser-homr', 'pdf-homr-pages',
                 'pdf-generated-scan', 'pdf-highlight-review', 'pdf-lesson-positions', 'pdf-measure-detection', 'pdf-omr-layout',
-                'pdf-pitch-match', 'pdf-reading-pages', 'pdf-reference-staff', 'pdf-scan-hints',
+                'pdf-pitch-match', 'pdf-reading-pages', 'pdf-recent-books', 'pdf-reference-staff', 'pdf-scan-hints',
                 'pdf-scan-layout', 'pdf-scan-octaves', 'pdf-scan-review', 'pdf-score-positions',
-                'pdf-tab-beats', 'pdf-tab-digits', 'pdf-view-layout', 'pdf-visits', 'pdf-written-beats',
+                'pdf-tab-beats', 'pdf-tab-digits', 'pdf-view-layout', 'pdf-repeat-controls', 'pdf-visits', 'pdf-written-beats',
                 'pdf-xml-beats', 'score-images', 'score-image-cleanup', 'score-image-review',
+                'score-excerpts', 'score-excerpt-layout', 'score-excerpt-render', 'score-excerpt-view',
                 'quick-start-content'
             ]) {
                 const path = './js/' + name + '.js';
@@ -278,8 +281,6 @@
                 <div class="scores-section scores-actions">
                     <div class="scores-action-toolbar">
                         <button type="button" id="btn-scores-open-file">Open File</button>
-                        <button type="button" id="btn-scores-save-current" disabled>Save to Library</button>
-                        <button type="button" id="btn-scores-save-copy" disabled hidden>Save a copy</button>
                         <div class="menu-with-guide">
                           <details class="scores-tools" name="scores-tools">
                             <summary>PDF</summary>
@@ -287,9 +288,9 @@
                                 <div id="pdf-reading-controls" hidden>
                                     <div class="pdf-placement-actions">
                                         <button type="button" id="pdf-start-marking">Mark measures</button>
-                                        <button type="button" id="pdf-start-order">Map repeats and endings</button>
+                                        <button type="button" id="pdf-start-order">Correct repeats and endings…</button>
                                     </div>
-                                    <label id="pdf-position" hidden>Score visit <select id="pdf-visit"></select></label>
+                                    <label id="pdf-position" hidden>Playback pass <select id="pdf-visit"></select></label>
                                 </div>
                                 <fieldset id="pdf-marker-controls" hidden>
                                     <legend>Practice markers</legend>
@@ -305,23 +306,25 @@
                                         </select>
                                     </label>
                                     <div id="pdf-clear-controls" class="pdf-placement-actions">
-                                        <button id="pdf-clear-boxes" type="button" title="Keep saved note positions and repeat mappings">Clear measure boxes…</button>
-                                        <button id="pdf-clear-notes" type="button" title="Keep measure boxes and repeat mappings">Clear note positions…</button>
-                                        <button id="pdf-forget" type="button" title="Clear measure boxes, note positions and repeat mappings for this score and PDF">Reset all PDF markings…</button>
+                                        <button id="pdf-clear-boxes" type="button" title="Keep saved note positions and repeat corrections">Clear measure boxes…</button>
+                                        <button id="pdf-clear-notes" type="button" title="Keep measure boxes and repeat corrections">Clear note positions…</button>
+                                        <button id="pdf-forget" type="button" title="Clear measure boxes, note positions and repeat corrections for this score and PDF">Reset all PDF markings…</button>
                                     </div>
                                 </fieldset>
                                 <button type="button" id="pdf-attach" disabled>Attach PDF or images…</button>
                                 <div class="pdf-placement-actions">
+                                    <button type="button" id="pdf-open" aria-haspopup="dialog">Open PDF or images…</button>
+                                    <input type="file" id="pdf-score-file" accept=".pdf,application/pdf,.png,.jpg,.jpeg,.webp" multiple hidden>
                                     <button type="button" id="pdf-cleanup" aria-haspopup="dialog">Clean up scanned PDF…</button>
                                     <input type="file" id="pdf-cleanup-file" accept=".pdf,application/pdf" hidden>
-                                    <button type="button" id="pdf-create-score" title="Audiveris can miss measures and misread notes. Check each passage before grading." hidden>Create practice score (experimental)…</button>
-                                    <input type="file" id="pdf-score-file" accept=".pdf,application/pdf,.png,.jpg,.jpeg,.webp" multiple hidden>
                                 </div>
                             </div>
                           </details>
                           <a class="guide-help" href="README.html#built-in-pdf-tools" target="_blank" rel="noopener"
                              title="Open Built-in PDF tools in a new tab" aria-label="Open Built-in PDF tools in a new tab"><span aria-hidden="true">?</span></a>
                         </div>
+                        <button type="button" id="btn-scores-save-current" disabled>Save to Library</button>
+                        <button type="button" id="btn-scores-save-copy" disabled hidden>Save a copy</button>
                         <details class="scores-tools" name="scores-tools">
                             <summary id="scores-library-tools">Library backup &amp; restore</summary>
                             <div class="scores-tools-list">
@@ -356,6 +359,7 @@
                 <div>
                     <div class="info-panel-kicker">Piano Trainer Studio</div>
                     <h2 id="help-heading">Quick start</h2>
+                    <a href="README.html" target="_blank" rel="noopener">Full Guide <span aria-hidden="true">↗</span></a>
                 </div>
                 <button type="button" id="btn-help-close" class="info-panel-close" aria-label="Close help">✕</button>
             </div>
@@ -371,7 +375,6 @@
                 </nav>
             </div>
             <div class="info-panel-footer">
-                <a href="README.html" target="_blank" rel="noopener">Player guide ↗</a>
                 <a href="docs/LED-Setup.html" target="_blank" rel="noopener">LED setup ↗</a>
                 <button type="button" id="btn-help-got-it">Close</button>
             </div>
@@ -579,11 +582,17 @@
                 <div class="about-update-stack">
                     <div class="update-check-row">
                         <div class="update-check-meta">
+                            <div class="app-edition">
+                                <strong id="app-version-display"></strong>
+                                <details id="app-build-details" hidden>
+                                    <summary>Build details</summary>
+                                    <code id="app-build-id"></code>
+                                </details>
+                            </div>
                             <a id="app-releases-link" href="https://github.com/ztbishop/piano-trainer-studio/releases/latest" target="_blank" rel="noopener noreferrer">Download latest release</a>
                             <a class="setting-note" href="README.html#project-and-credits" target="_blank" rel="noopener noreferrer">Source &amp; licenses ↗</a>
                         </div>
-                        <div id="app-version-display" class="setting-note">Version: --</div>
-                        <a class="settings-doc-link" href="README.html" target="_blank" rel="noopener noreferrer">Player guide ↗</a>
+                        <a class="settings-doc-link" href="README.html" target="_blank" rel="noopener noreferrer">Full Guide <span aria-hidden="true">↗</span></a>
                         <a class="settings-doc-link" href="docs/LED-Setup.html" target="_blank" rel="noopener noreferrer">LED setup ↗</a>
                     </div>
                 </div>
@@ -720,6 +729,10 @@
                     </div>
                     <label class="inline-row-flex"><input type="checkbox" id="check-expressive-playback" aria-describedby="expressive-playback-note"> Expressive score playback</label>
                     <div class="practice-inline-note" id="expressive-playback-note">Follow written dynamics, accents, staccato, crescendos and diminuendos. Layered pianos also change tone as the music gets louder or softer.</div>
+                    <div class="staff-dynamics">
+                        <label class="inline-row-flex"><input type="checkbox" id="check-staff-dynamics" aria-describedby="staff-dynamics-note" disabled> Respect staff-specific dynamics</label>
+                        <div class="practice-inline-note" id="staff-dynamics-note">Open a two-staff score to set this option.</div>
+                    </div>
                 </div>
             </details>
         </fieldset>

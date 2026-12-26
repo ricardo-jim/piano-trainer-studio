@@ -2,6 +2,49 @@
 
 Reconciled October 30, 2026 against current source and the [change history](CHANGELOG.md). This is an outstanding-work list, not a list of known failures. An unchecked test means evidence is still needed. Recording an item does not authorize implementation; follow [AGENTS.md](../AGENTS.md).
 
+## PDF note positions
+
+- [x] Undo individual edits across measures and keep the missing count visible while scrolling. [Review checks](../tests/pdf-highlight-review-browser.cjs) · [Auto-advance checks](../tests/pdf-marker-controls-browser.cjs)
+
+## PDF repeat corrections
+
+- [x] Separate the digital and PDF measure ranges with a vertical divider on wide screens. Inspected the [Chrome preview](../tests/companion-pdf-browser.cjs) at 1160 and 390 pixels. The stacked controls omit the divider.
+- [x] Preview both ranges above a temporary split view, select the starting PDF box by clicking, restore the previous view on Done and open note positions from Mark measures. [Browser checks](../tests/companion-pdf-browser.cjs)
+- [x] Add **Correct repeats and endings…** to both entry points, show when to use it, shift subsequent measures and allow editing, removing and restoring assignments. [Guide](COMPANION_PDF.md#repeats-and-endings) · [Regression checks](DEVELOPMENT.md#correcting-pdf-repeats)
+- [ ] Player acceptance on a personal arrangement with alternate endings and previously placed notes. Verify the correct PDF bar on each pass and check the precise cursor wherever digital measures changed.
+
+## PDF and image excerpts · 2026-12-19
+
+- [x] Clarify opening, pairing and [conversion results](COMPANION_PDF.md#if-you-only-have-a-piano-pdf). Chrome checked menu order, screenshot instructions, the paid export notice, the [non-music exclusion hint](../tests/homr-browser.cjs), collapsed and expanded retries, recovery and all three converters. [Verification](DEVELOPMENT.md#practice-sheet-checks) · [Guitar handoff](AUDIVERIS_GUITAR_HANDOFF.md#menus-and-review-behavior-to-carry-over)
+- [x] Prepare a sheet in Piano Trainer before choosing a playable score. [Chrome and Audiveris checks](DEVELOPMENT.md#practice-sheet-checks) cover the PDF picker, multiple areas, clipboard images, layout, download and pairing.
+- [x] Suggest passages, match Auto staff sizes, resume a book, export for manual conversion and blank regions for a single Audiveris request. [Test coverage and limitations](DEVELOPMENT.md#practice-sheet-checks)
+- [x] Replace the generic file picker shortcut with named **Recent PDFs** and **Favorites**. Automatically retain five unstarred source PDFs and restore per-book page and zoom. [Player guide](COMPANION_PDF.md#make-a-practice-sheet) · [Restart and eviction checks](DEVELOPMENT.md#practice-sheet-checks)
+- [x] Hide **Attach PDF or images…** in Piano Trainer until a score is ready. Keep the direct shortcut and **Detach** with a score open. [Menu checks](DEVELOPMENT.md#pdf-placement-and-menu-checks)
+- [ ] **Guitar Trainer port** — mirror Piano Trainer’s PDF menu. Hide **Attach PDF or images…** when no score is loaded, show the shortcut with a playable score, and switch to **Detach** when pages are attached. Keep **Open PDF or images…** available throughout. Check keyboard access and narrow screens.
+- [ ] Owner acceptance with a real method book, a physical tablet and native clipboard permissions. Check dense passages, short screenshots and memory on a large scan. [Player guide](COMPANION_PDF.md#make-a-practice-sheet)
+- [ ] After Piano acceptance, port the shared editor to Guitar Trainer. Check standard notation, six-line TAB and combined systems before enabling suggestions there. [Editor handoff and embedded TAB checks](AUDIVERIS_GUITAR_HANDOFF.md#practice-sheet-editor)
+- [x] Compare recognition engines outside the trainers. In nine Faber excerpts, desktop homr matched 685/712 pitched attacks by measure and beat, Audiveris 661/712. Audiveris won on French Dance (69/69 vs 55/69 for both homr builds). The isolated Chrome trial rendered nine assembled scores in OSMD. K397 required a page 3 retry at 200 DPI after the 300 DPI scan produced incompatible parts. Its 111 measures still had 83 missing and 37 extra attacks. Keep third-party uploads manual.
+- [x] Integrate the separately installed official homr CLI for Desktop alongside Audiveris. [Installer, launcher and Chrome checks](DEVELOPMENT.md#practice-sheet-checks) cover version detection, converter selection, failure recovery and attaching the original PDF. Keep Audiveris-specific highlights separate.
+- [ ] Confirm Mac setup on a real Mac and qualify newer official releases before changing the tested default. Check the [conversion workflow](COMPANION_PDF.md#if-you-only-have-a-piano-pdf) with the owner before the [Guitar port](AUDIVERIS_GUITAR_HANDOFF.md#recognition-options-for-the-planned-port).
+- [x] [Match the 21 browser trial files and 12 locked Rust dependency archives](HOMR_DISTRIBUTION.md#what-was-verified) to their sources. This confirms artifact identity only.
+- [x] Integrate experimental browser homr in Piano with [licenses and source](../assets/vendor/web-homr/credits.html). Chrome under a simulated static HTTPS subdirectory opened the 8-measure sample and two-page 32-measure Faber score, retained both PDFs, reused cached models on reload and removed the dedicated cache. [Tests](../tests/web-homr-browser.cjs) also passed whole and ranged downloads, rejection of a corrupted cache entry, page-boundary checks, simulated lower-resolution retry and failure without a partial score.
+- [ ] Before future [browser updates](HOMR_DISTRIBUTION.md#proposed-web-release-and-updates), revisit training provenance, independently rebuild the reader and test version rollover and rollback. Check physical tablets, actual host headers and bandwidth, storage eviction and octave errors that structural warnings miss. Keep [muted notes](AUDIVERIS_GUITAR_HANDOFF.md#recognition-options-for-the-planned-port) review-only.
+- [ ] Consider preparing several exercises in one session after the single-sheet workflow has been tested on real books.
+- [ ] **Deferred beyond the Guitar port · WebGPU acceleration.** Keep [browser homr](../js/pdf-browser-homr.js) on CPU by default. If revisited, benchmark opt-in GPU recognition against cached CPU runs on the same PDFs. Compare pitch, beat, hand, memory and elapsed time across Windows, macOS, Android and iPadOS. Check recovery on CPU when the GPU is unavailable or fails mid-scan.
+
+## Help and Quick start · 2026-12-19
+
+- [x] Show **Full Guide** at the top of Help, introduce all three modes and formats, and keep the [first four notes](../README.md#read-the-feedback) with the screenshot. [Guide checks](DEVELOPMENT.md#player-guides-and-quick-start)
+
+## Scores toolbar · 2026-12-18
+
+- [x] Group PDF with Open File and keep the save actions together before Library backup & restore. [Change record](CHANGELOG.md#december-18-2026--scores-toolbar)
+
+## Direct PDF row splits · 2026-12-18
+
+- [x] Draw multiple rows in **Mark measures**, then split or join boxes directly across pages with immediate progress feedback. Chrome passed the [PDF row repair checks](DEVELOPMENT.md#pdf-row-repair) at 390 and 1100 pixels, including renumbering and reopening saved boxes and notes.
+- [ ] Check touch placement on a physical narrow screen and confirm the edited PDF reopens on the owner's device.
+
 ## Lesson Bridge · 2026-12-17
 
 - [x] Receive optional [PDF positions](LESSON_BRIDGE.md) with both files. [Simulated Chrome sends](../tests/lesson-bridge-browser.cjs) covered fallback, manual edits and the 175-step Clair de Lune Wait run.
@@ -30,6 +73,11 @@ Reconciled October 30, 2026 against current source and the [change history](CHAN
 
 ## Before the next release
 
+- [x] Prepare [v1.66](RELEASE_NOTES.md) with matching local version, fallback and download link. See the [release checklist](RELEASE_CHECKLIST.md) for device and listening checks.
+
+- [x] Show the bundled version on local copies and **Web edition** with optional build details on public sites. [Hosting tests](../tests/hosting-paths.cjs) and isolated Chrome checked both labels and the download links. Checked the Settings layout at 320 and 1280 pixels and verified the latest stable release redirect. See [deployment conventions](DEVELOPMENT.md#version-and-release-policy).
+- [x] Verify the v1.65 fallback, manifest and PDF module cache keys in the [hosting check](../tests/hosting-paths.cjs). Chrome passed the guides, practice sheets, recent and favorite books, PDF row edits and browser homr with the eight-measure sample and cached models. The [release checklist](RELEASE_CHECKLIST.md#pdf-practice-sheets-and-recognition) records outstanding acceptance on physical devices and personal scores.
+
 - [x] Add [Auto Beam](RENDERING_AND_TRANSPOSE.md#auto-beam) for scores without written beams. Verified the switch, saved setting, grouping, cursor and simulated practice in Chrome. [Checks](DEVELOPMENT.md#notation-layout-checks)
 - [ ] Check reading comfort on the usual practice display with Auto Beam on and off, especially in irregular meters.
 
@@ -46,7 +94,7 @@ Reconciled October 30, 2026 against current source and the [change history](CHAN
 See the [owner checklist](RELEASE_CHECKLIST.md) for remaining device tests and [release rehearsal](DEVELOPMENT.md#release-rehearsal) for automated coverage. The v1.63 baseline includes [OSMD 3 and indexed feedback](OSMD3_RESULTS.md#decisions-and-next-checks).
 
 - [x] Rehearse the [player ZIP exclusions](DEVELOPMENT.md#version-and-release-policy). Checked archive paths, launcher and license bytes, Mac launcher syntax, all five demo entries, and the extracted local server. Chrome opened Five White Keys, Quick start, the player guide, LED setup and the companion PDF guide.
-- [ ] Verify the first published ZIP that uses the [archive rules](DEVELOPMENT.md#version-and-release-policy).
+- [x] Verified the [v1.64 GitHub ZIP](https://github.com/ztbishop/piano-trainer-studio/releases/tag/v1.64) against the [archive rules](DEVELOPMENT.md#version-and-release-policy). Checked exclusions, launchers, licenses, source notices and five demos. Chrome passed the guides, 55 links, PDF save/reopen and both C major studies from the extracted ZIP. Pages served v1.64 at fed5a0d.
 - [x] Rehearse the [OSMD maintainer tool](DEVELOPMENT.md#qualifying-osmd-updates) with the official 3.0.0 package. All 11 required checks passed in a disposable checkout. The already installed build needed no replacement. The updater tests cover changed checkout refusal, backup contents and recovery from a failed file replacement.
 - [ ] Qualify the next OSMD candidate with the [maintainer tool](DEVELOPMENT.md#qualifying-osmd-updates). Check the first new version with physical MIDI, LEDs, listening, tablet feedback, and the owner's Mozart K.397 score before release.
 - [x] Refresh the [player guide](../README.md), [LED setup](LED-Setup.md), screenshots and in-app Quick start. [Guide checks](DEVELOPMENT.md#player-guides-and-quick-start)
@@ -107,7 +155,8 @@ See the [owner checklist](RELEASE_CHECKLIST.md) for remaining device tests and [
 
 The following ideas are separate from the renderer upgrade.
 
-- [ ] **Deferred idea for written sustain pedal.** If trialed separately, show an optional pedal checkbox to the right of Expressive score playback only while expression is enabled. Consider including it in expression directly if stable. Verify releases, repeated notes, jumps, waits and output cleanup before adoption.
+- [x] **Written sustain pedal.** Included in Expressive score playback for paired damper events. [K.397 and regression checks](DEVELOPMENT.md#written-pedal-checks) covered both hands, releases, repeated notes, jumps, loops, Wait silence and output cleanup. Listening remains open under expressive playback acceptance.
+- [x] **Respect staff-specific dynamics per score.** The optional placement rule defaults off. [Clementi checks](DEVELOPMENT.md#clementi-dynamics) verified independent levels, the shared return to forte and unchanged default output. Checked score switching, reopening, settings backup and disabled styling in Chrome. Physical listening remains under expressive playback acceptance.
 - [x] **Enable expression for new players and retire Simple synth.** Existing profiles keep their expression choice and selected piano. Verified [defaults, opt-outs, backup compatibility and the accent comparison](DEVELOPMENT.md#basic-expression-checks). [Dense chord tests](DEVELOPMENT.md#simple-synth-comparison-and-removal) checked sample playback after removal.
 - [x] **Bundle the piano choices.** [Piano quality](MIDI_AUDIO_LED.md#piano-quality) lists Standard, Enhanced (default), Studio and Concert. The layered pianos share one MP3 set. [Browser checks](DEVELOPMENT.md#piano-quality-checks) verified all 16 layers, reuse between Studio and Concert, failed upgrades, held notes, saved choices and tablet fallback.
 - [x] **Confirm Studio and Concert before loading.** [Browser checks](DEVELOPMENT.md#piano-quality-checks) verified preview without loading, saving after success, deferred startup with MIDI monitoring and **Reset to Standard**. [Listening and sustained memory use on real devices](RELEASE_CHECKLIST.md#salamander-playback) remain open.
@@ -221,6 +270,10 @@ The following ideas are separate from the renderer upgrade.
 - [x] **Wait grading during extended dense practice.** All 3,072 intended notes and the deliberate error were graded correctly with feedback on. [Retest](DEVELOPMENT.md#feedback-on-retest)
 - [x] **Short Realtime MIDI delivery stalls.** A 150 ms simulated CPU stall reproduced a prior-group miss. Timestamped input now recovers the original chord and clears false red marks. Three subsequent 3,072-note runs graded exactly. The benchmark now reports every missed pitch against its grading window. Physical MIDI timestamp quality and stalls spanning multiple groups remain open. [Regression and limits](DEVELOPMENT.md#timestamped-midi-during-a-cpu-stall)
 
+- [x] **Forzando and sforzando.** Verified one-time emphasis, repeat visits and continued hairpins with [Clementi and the expression fixture](DEVELOPMENT.md#forzando-and-sforzando-checks). For listening acceptance, compare measure 27 at *p* with measure 15 at *ff*, where MIDI velocity has less room to rise.
+- [x] **Additional expressive markings.** Verified *sf*, *sffz*, *fp*, *sfp*, marcato and staccatissimo in the [repeated study and Clementi checks](DEVELOPMENT.md#forzando-and-sforzando-checks). The three staccatissimo D5s now use 25% of written duration. Ordinary staccato already worked independently in measure 23 of the first movement. Listening on a physical piano remains open below.
+- [x] **[Issue #26](https://github.com/ztbishop/piano-trainer-studio/issues/26) · Clementi left-hand dynamics.** Reproduced a persistent forte after measure 11. Captured both hands in all three modes and the owner reported improved playback. [Test cases and the limitation for a later one-hand marking](DEVELOPMENT.md#clementi-dynamics)
+
 The short-hairpin boundary defect is now fixed for valid source XML, with the four reported Chopin spans verified in captured playback. Malformed or ambiguous source parts retain the documented OSMD fallback. See [source recovery evidence](DEVELOPMENT.md#source-hairpin-boundary-checks).
 
 The previously reproduced runtime defects FIX-001–FIX-007 have implementations and recorded regression results. Their remaining device/score acceptance is consolidated below; they are not outstanding unfixed bugs. This does not establish that the app has no other defects.
@@ -307,7 +360,7 @@ Each item consolidates checks previously repeated under several updates. Prior p
 
 - [ ] **WLED palette acceptance on the strip.** Try default and custom hand, black-key, active, wrong and calibration colors on physical hardware. Compare expected and future notes at normal viewing distance and brightness, especially dim future tints. Browser frame checks cover the editor, reset and saved settings. Physical HTTP/DDP output and shade acceptance remain pending. [Behavior](MIDI_AUDIO_LED.md#optional-black-key-colors) · [Validation](DEVELOPMENT.md#black-key-led-color-checks)
 
-- [ ] **Expressive playback acceptance.** [Automated checks](DEVELOPMENT.md#basic-expression-checks) cover staccato, accents, fixed dynamics and hairpins. Confirm the [demo ramps](MIDI_AUDIO_LED.md#expression-comparison-demo), note lengths and balance through your usual piano and MIDI or virtual instrument output. Complex scores may still have ambiguous staff or voice markings. Pedal, rubato and advanced articulations remain outside this feature.
+- [ ] **Expressive playback acceptance.** [Automated checks](DEVELOPMENT.md#basic-expression-checks) cover staccato, accents, fixed dynamics and hairpins. Confirm the [demo ramps](MIDI_AUDIO_LED.md#expression-comparison-demo), note lengths and balance through your usual piano and MIDI or virtual instrument output. Complex scores may still have ambiguous staff or voice markings. Listen for clean pedal changes in K.397 measures 7 and 13. Rubato and advanced articulations remain outside this feature.
 
 - [ ] **Playback and feedback (FIX-003/FIX-004 and later regression acceptance).** Real-score loop count-in, final-note sustain, early-input chords, rests/hidden notes, long ties, repeats/endings, and pause/restart/load during count-in; measured metronome synchronization and physical MIDI/audio/LED cleanup. Include original MXL and protected side-shifted chord, ornament, lead-in and complex clef-change geometry cases (including real C/octave/transposing-instrument clefs). Simple-score browser tests and mocked regressions have passed; use [practice](PRACTICE_ENGINE.md) and [rendering](RENDERING_AND_TRANSPOSE.md) guidance for the remaining cases.
 - [ ] **Transformed scores (FIX-005 acceptance).** Physical MIDI and listening remain open. [Simulated input in Chrome](DEVELOPMENT.md#transpose-spelling-checks) passed transpose → save → reopen → hand assignment → loop.

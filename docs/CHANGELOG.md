@@ -1,5 +1,65 @@
 # Change history and future update records
 
+## Written sustain pedal
+
+Expressive score playback now follows [timed sustain markings](MIDI_AUDIO_LED.md#written-sustain-pedal) in Realtime and Follow Me. A pedal on either piano staff covers both hands of that instrument. Unpaired starts are ignored.
+
+## Staff-specific dynamics
+
+A [per-score option](MIDI_AUDIO_LED.md#optional-expressive-score-playback) under Expressive score playback lets a marking outside the two piano staves change just one staff. It starts off so existing pieces keep their current balance.
+
+## Piano Trainer Studio v1.66
+
+The [release notes](RELEASE_NOTES.md) cover repeat corrections, note marker Undo, expressive playback and version details for local and web players.
+
+## PDF note positions
+
+[Undo](COMPANION_PDF.md#correct-a-missing-or-misplaced-note) reverses individual marker changes and returns to the previous attack after auto-advance. The taller editor keeps the missing count above the action buttons while the music scrolls.
+
+## PDF repeats and endings
+
+[Correct repeats and endings](COMPANION_PDF.md#repeats-and-endings) now previews the next measure, shifts subsequent PDF highlights and lets players edit or remove corrections. Compare both ranges side by side and click the first matching PDF box. Done restores your previous view. Mark measures now includes shortcuts for both repeat corrections and note positions.
+
+## December 21, 2026 — Expressive accents and note lengths
+
+[Expressive score playback](MIDI_AUDIO_LED.md#optional-expressive-score-playback) now emphasizes *fz*, *sfz*, *sf* and *sffz* for a single attack, then continues the written dynamic or hairpin. *fp* and *sfp* start strongly and leave the following notes soft. Marcato adds emphasis and staccatissimo shortens notes in the marked voice. [Clementi checks](DEVELOPMENT.md#forzando-and-sforzando-checks)
+
+## December 21, 2026 — Expressive playback across both hands
+
+Both hands now follow a [shared dynamic](MIDI_AUDIO_LED.md#optional-expressive-score-playback) even when the next marking moves to the other staff. If the score gives the hands different dynamics at the same beat, playback preserves both. [Issue #26](https://github.com/ztbishop/piano-trainer-studio/issues/26) · [Clementi checks](DEVELOPMENT.md#clementi-dynamics)
+
+## Piano Trainer Studio v1.65
+
+The [v1.65 release notes](https://github.com/ztbishop/piano-trainer-studio/releases/tag/v1.65) cover practice sheets made from PDFs or screenshots, recent and favorite books, on-device recognition, and the updated Quick start. The hosting regression caught PDF editor imports that missed the release cache key. Those imports now use the same version as the rest of the PDF reader.
+
+## December 20, 2026 — PDF choices and practice score results
+
+**Open PDF or images…** now appears before **Clean up scanned PDF…** and shows the screenshot paste shortcuts. **Use this PDF** groups matching scores separately from experimental recognition. **Other PDF converters** recommends Soundslice and explains its paid MusicXML export.
+
+After [conversion](COMPANION_PDF.md#if-you-only-have-a-piano-pdf), **Practice score ready** offers opening or downloading the result. **Try another converter** stays collapsed after success. A failed scan shows available retries and **Back to PDF**.
+
+## December 19, 2026 — Recent PDFs and favorites
+
+**Scores → PDF → Open PDF or images…** now lists five [recent PDF books](COMPANION_PDF.md#make-a-practice-sheet) and separate starred **Favorites**. Select a title to return to its page and zoom after a restart. **Forget** removes its browser copy and bookmark.
+
+## December 19, 2026 — Select and arrange excerpts
+
+**Scores → PDF → Open PDF or images…** brings together whole-document practice, [excerpt selection and pasted screenshots](COMPANION_PDF.md#make-a-practice-sheet). Download the assembled PDF, attach it to a matching score or choose experimental desktop recognition. Opening a matching digital score from the PDF dialog now attaches the chosen pages automatically.
+
+Use **Suggest passages** to pick detected rows of music, **Match staves** for mixed screenshot sizes and **Continue selecting from…** to return to a book. Hide charts and instructions from Audiveris for a single scan. **Other PDF converters** now offers the prepared file for manual conversion and pairing.
+
+## December 19, 2026 — Full Guide and Quick start
+
+Help opens the [Full Guide](../README.md) from the top of the panel. [Quick start](../README.md#quick-start) introduces the demo, three practice modes and file types. The first four notes now appear alongside the [feedback example](../README.md#read-the-feedback).
+
+## December 18, 2026 — Scores toolbar
+
+Grouped PDF with Open File in [Scores](../README.md#open-your-own-music). Save to Library and Save a copy now sit beside Library backup & restore. Tab order follows the visible controls.
+
+## December 18, 2026 — Split drawn rows
+
+Draw several lines in [Mark measures](COMPANION_PDF.md#after-saving-boxes), then choose **Split at click** and click the printed barlines. Changes save as you work. The toolbar scrolls in narrow views to leave space for the page.
+
 ## December 19, 2026 — Follow Me tempo adaptation (experimental)
 
 Follow Me gets an optional **Adapt to my playing (experimental)** checkbox in the Practice menu, off by default and saved with the other preferences and settings backups. When on, the follow tempo moves slowly toward the pace the player actually keeps; pauses, rushed passages and early-credited groups do not count. Other modes and the default Follow Me behavior are unchanged. [Tempo adaptation checks](../tests/follow-dynamic-tempo.cjs). Not tested on MIDI hardware.
