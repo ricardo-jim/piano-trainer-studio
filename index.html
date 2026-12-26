@@ -909,7 +909,7 @@
 
                     <label class="practice-mode-option">
                         <input type="radio" name="practice-mode" id="mode-follow" value="follow">
-                        <span class="practice-mode-title">Follow Me<span class="practice-mode-desc">Lead with one hand</span></span>
+                        <span class="practice-mode-title">Follow Me<span class="practice-mode-desc">Lead with one or both hands</span></span>
                     </label>
                 </div>
 
@@ -934,6 +934,12 @@
                 <div class="practice-row practice-mode-status-row" id="practice-wait-note-row">
                     <div class="practice-row-label">App plays</div>
                     <div class="practice-inline-note" id="practice-wait-note">Score playback off</div>
+                </div>
+
+                <div class="practice-row" id="follow-dynamic-row" hidden>
+                    <div class="practice-row-label">Tempo</div>
+                    <label class="inline-row-flex"><input type="checkbox" id="check-follow-dynamic" aria-describedby="follow-dynamic-note"> Adapt to my playing (experimental)</label>
+                    <div class="practice-inline-note" id="follow-dynamic-note">Follow Me slowly adjusts its tempo to the pace you keep.</div>
                 </div>
 
                 <details class="practice-hand-assignment menu-section"><summary>Hand assignment <span class="menu-value" id="practice-assignment-summary"></span></summary>

@@ -55,15 +55,16 @@ function cloneModeRoutingState(state, fallback) {
 }
 
 function normalizeFollowModeSettings() {
+    // Practice the left hand, the right hand or both. Score playback covers the hand(s)
+    // that are not practiced, so with both practiced only the accompaniment role plays.
+    // At least one hand stays selected; the right hand is the fallback.
     const follow = AppState.modeSettings.follow;
     const left = !!follow.practice.left;
-    const right = !!follow.practice.right;
-    const useLeft = left && !right;
-    const useRight = !useLeft;
-    follow.practice.left = useLeft;
-    follow.practice.right = useRight;
-    follow.playback.left = !useLeft;
-    follow.playback.right = useLeft;
+    const right = !!follow.practice.right || !left;
+    follow.practice.left = left;
+    follow.practice.right = right;
+    follow.playback.left = !left;
+    follow.playback.right = !right;
 }
 
 function getCurrentModeSettings() {
@@ -90,13 +91,11 @@ function syncActiveHandStateFromMode() {
     window.InstrumentVisibility?.sync();
 }
 
-function setFollowPracticeHand(hand) {
+function setFollowPracticeHands(left, right) {
     const follow = AppState.modeSettings.follow;
-    const useLeft = hand === 'left';
-    follow.practice.left = useLeft;
-    follow.practice.right = !useLeft;
-    follow.playback.left = !useLeft;
-    follow.playback.right = useLeft;
+    follow.practice.left = !!left;
+    follow.practice.right = !!right;
+    normalizeFollowModeSettings();
     if (AppState.mode === 'follow') syncActiveHandStateFromMode();
 }
 
@@ -124,6 +123,10 @@ function applyPersistedTrainerAndSettingsPreferences() {
     AppState.expressivePlaybackEnabled = getStoredBool(TRAINER_EXPRESSIVE_PLAYBACK_STORAGE_KEY, false);
     const expressivePlaybackToggle = document.getElementById('check-expressive-playback');
     if (expressivePlaybackToggle) expressivePlaybackToggle.checked = AppState.expressivePlaybackEnabled;
+    AppState.followDynamicEnabled = getStoredBool(FOLLOW_DYNAMIC_STORAGE_KEY, false);
+    resetFollowDynamicState();
+    const followDynamicToggle = document.getElementById('check-follow-dynamic');
+    if (followDynamicToggle) followDynamicToggle.checked = AppState.followDynamicEnabled;
     setStoredBool(TRAINER_INPUT_VELOCITY_STORAGE_KEY, true);
     setStoredBool(TRAINER_LIVE_LOW_LATENCY_STORAGE_KEY, true);
     AppState.visualPulseEnabled = getStoredBool(VISUAL_PULSE_STORAGE_KEY, true);
@@ -257,6 +260,10 @@ function restoreDefaultPreferences({ reloadDevices = true } = {}) {
     setStoredBool(TRAINER_EXPRESSIVE_PLAYBACK_STORAGE_KEY, AppState.expressivePlaybackEnabled);
     const expressivePlaybackToggle = document.getElementById('check-expressive-playback');
     if (expressivePlaybackToggle) expressivePlaybackToggle.checked = AppState.expressivePlaybackEnabled;
+    AppState.followDynamicEnabled = false;
+    resetFollowDynamicState();
+    const followDynamicToggle = document.getElementById('check-follow-dynamic');
+    if (followDynamicToggle) followDynamicToggle.checked = false;
     AppState.pianoQuality = DEFAULT_PREFERENCES.pianoQuality;
     syncPianoQualitySelection();
     syncPianoSound();
@@ -1987,13 +1994,23 @@ function getSinglePracticedHandRole() {
     return left ? 'left' : 'right';
 }
 
+// Early input is credited for one practiced hand, or for both hands in Follow Me.
+function getEarlyNotePracticeRoles() {
+    const single = getSinglePracticedHandRole();
+    if (single) return [single];
+    if (AppState.mode === 'follow' && AppState.practice.left && AppState.practice.right) return ['left', 'right'];
+    return [];
+}
+
 function getRenderableNotesForHandFromTimelineEvent(event, handRole) {
     if (!event?.notes?.length || !handRole) return [];
-    return event.notes.filter(note => (note.handRole || getAssignedHandRoleForStaff(note.staffId)) === handRole);
+    const roles = Array.isArray(handRole) ? handRole : [handRole];
+    return event.notes.filter(note => roles.includes(note.handRole || getAssignedHandRoleForStaff(note.staffId)));
 }
 
 function findSingleHandPracticeTimelineWindow() {
-    const handRole = getSinglePracticedHandRole();
+    const earlyRoles = getEarlyNotePracticeRoles();
+    const handRole = earlyRoles.length ? earlyRoles : null;
     const ctx = AppState.currentExpectedContext;
     if (!handRole || !ctx) return null;
 
@@ -2095,7 +2112,7 @@ function reserveEarlyAttack(reservation) {
 function tryReserveSingleHandEarlyGrace(midi) {
     if (!AppState.isPlaying) return null;
     if (AppState.mode !== 'follow' && AppState.mode !== 'realtime') return null;
-    if (!getSinglePracticedHandRole()) return null;
+    if (getEarlyNotePracticeRoles().length === 0) return null;
     if (AppState.expectedNotes.length > 0 && !AppState.expectedNotes.every(n => n.hit)) return null;
 
     const practiceWindow = findSingleHandPracticeTimelineWindow();
@@ -3316,6 +3333,7 @@ function checkWaitModeAdvance(attackTime = null, gatedMidiTime = null) {
     if (allHit) {
         AppState.isAudioBusy = false;
         const satisfiedAt = AppState.mode === 'follow' ? (attackTime ?? Tone.now()) : null;
+        recordFollowDynamicHit(satisfiedAt);
         
         AppState.pendingAudio.forEach(audio => {
             schedulePlaybackForDestinations(audio.midi, audio.durationMs, audio.velocity ?? 100, { toLocalAudio: !!audio.toLocalAudio, toMidiOut: !!audio.toMidiOut, staccato: !!audio.staccato });
@@ -3487,8 +3505,21 @@ function applyModeSettings() {
 
     let modeNote = '';
     if (isWait) modeNote = 'Score playback off';
-    else if (isFollow) modeNote = AppState.playback.left ? 'Left hand automatically' : 'Right hand automatically';
+    else if (isFollow) {
+        if (AppState.playback.left) modeNote = 'Left hand automatically';
+        else if (AppState.playback.right) modeNote = 'Right hand automatically';
+        else {
+            // Both hands practiced: only an accompaniment role can still play.
+            const assignment = HandAssignment.snapshot()?.state;
+            const hasAccompaniment = !!assignment && HandAssignment.playAccompaniment() &&
+                (Object.values(assignment.staff || {}).includes('accompaniment') ||
+                (assignment.mode === 'voice' && Object.values(assignment.voice || {}).includes('accompaniment')));
+            modeNote = hasAccompaniment ? 'Accompaniment only' : 'Nothing';
+        }
+    }
     waitNoteRow?.classList.toggle('is-hidden', !modeNote);
+    const followDynamicRow = document.getElementById('follow-dynamic-row');
+    if (followDynamicRow) followDynamicRow.hidden = !isFollow;
     waitNoteRow?.classList.toggle('is-disabled-context', playbackDisabled && !!modeNote);
     if (waitNote) {
         waitNote.textContent = modeNote;
@@ -3639,6 +3670,45 @@ const playbackTimeouts = new Set();
 const playbackFrames = new Set();
 const activeScoreMidiNotes = new Set();
 let playbackStartPending = false;
+
+// Opt-in Follow Me tempo adaptation. After each satisfied group the real time since the
+// previous one is compared with the score's nominal time and the follow tempo scale is
+// nudged toward it (above 1 is slower than the score tempo). Pace outside the sample
+// range is ignored, so a pause or a rushed passage does not move the tempo.
+const FOLLOW_DYNAMIC = Object.freeze({ smoothing: 0.1, sampleMin: 0.8, sampleMax: 1.5, scaleMin: 0.8, scaleMax: 1.5 });
+
+function isFollowDynamicActive() {
+    return AppState.mode === 'follow' && !!AppState.followDynamicEnabled;
+}
+
+function getFollowPlaybackBpm() {
+    const nominal = AppState.baseBpm * AppState.speedPercent;
+    return isFollowDynamicActive() ? nominal / AppState.followDynamic.scale : nominal;
+}
+
+function resetFollowDynamicState() {
+    if (!AppState.followDynamic) return;
+    Object.assign(AppState.followDynamic, { scale: 1, nominalClock: 0, groupPos: null, last: null });
+}
+
+function recordFollowDynamicHit(hitTime) {
+    if (!isFollowDynamicActive()) return;
+    const dyn = AppState.followDynamic;
+    const info = AppState.followAdvanceInfo;
+    // Skip groups credited before they opened (early input): they say nothing about the pace.
+    if (dyn.groupPos == null || !info || hitTime <= info.openedAt) return;
+    if (dyn.last) {
+        const nominalSpan = dyn.groupPos - dyn.last.pos;
+        if (nominalSpan > 0.05) {
+            const sample = (hitTime - dyn.last.time) / nominalSpan;
+            if (sample >= FOLLOW_DYNAMIC.sampleMin && sample <= FOLLOW_DYNAMIC.sampleMax) {
+                dyn.scale = Math.min(FOLLOW_DYNAMIC.scaleMax, Math.max(FOLLOW_DYNAMIC.scaleMin,
+                    dyn.scale * (1 - FOLLOW_DYNAMIC.smoothing) + sample * FOLLOW_DYNAMIC.smoothing));
+            }
+        }
+    }
+    dyn.last = { pos: dyn.groupPos, time: hitTime };
+}
 
 function cancelPlaybackRun() {
     playbackRunId++;
@@ -4006,6 +4076,7 @@ function silencePlaybackOutputsImmediately() {
 }
 
 function clearTransientPlaybackState({ clearVisualState = false } = {}) {
+    resetFollowDynamicState();
     AppState.previousRealtimeGroup = null;
     AppState.pendingAudio = [];
     AppState.pendingLoopRestart = null;
@@ -4626,13 +4697,27 @@ if (expressivePlaybackCheckbox) {
     });
 }
 
+const followDynamicCheckbox = document.getElementById('check-follow-dynamic');
+if (followDynamicCheckbox) {
+    followDynamicCheckbox.checked = AppState.followDynamicEnabled;
+    followDynamicCheckbox.addEventListener('change', (e) => {
+        // Finish active/deferred notes through the existing cancellation path.
+        if (AppState.isPlaying || AppState.countInActive || playbackStartPending) pausePlaybackFromToolbar();
+        AppState.followDynamicEnabled = e.target.checked;
+        setStoredBool(FOLLOW_DYNAMIC_STORAGE_KEY, AppState.followDynamicEnabled);
+        resetFollowDynamicState();
+    });
+}
+
 document.getElementById('practice-lh').addEventListener('change', (e) => {
     if (AppState.mode === 'follow') {
-        if (!e.target.checked) {
+        const left = document.getElementById('practice-lh').checked;
+        const right = document.getElementById('practice-rh').checked;
+        if (!left && !right) {
             e.target.checked = true;
             return;
         }
-        setFollowPracticeHand('left');
+        setFollowPracticeHands(left, right);
         applyModeSettings();
         return;
     }
@@ -4642,11 +4727,13 @@ document.getElementById('practice-lh').addEventListener('change', (e) => {
 });
 document.getElementById('practice-rh').addEventListener('change', (e) => {
     if (AppState.mode === 'follow') {
-        if (!e.target.checked) {
+        const left = document.getElementById('practice-lh').checked;
+        const right = document.getElementById('practice-rh').checked;
+        if (!left && !right) {
             e.target.checked = true;
             return;
         }
-        setFollowPracticeHand('right');
+        setFollowPracticeHands(left, right);
         applyModeSettings();
         return;
     }
@@ -5168,7 +5255,7 @@ function playbackLoop(startScoreClock = false) {
                             ? getCombinedTieLength(n)
                             : n.Length.RealValue;
 
-                        const noteDurationSeconds = (combinedLength * 4) * (60 / (AppState.baseBpm * AppState.speedPercent));
+                        const noteDurationSeconds = (combinedLength * 4) * (60 / getFollowPlaybackBpm());
                         const expression = AppState.expressivePlaybackEnabled
                             ? ScoreExpression.resolve(n, osmd.Sheet)
                             : { velocity: 100, gate: 0.9, staccato: false };
@@ -5226,8 +5313,13 @@ function playbackLoop(startScoreClock = false) {
         nextTimestamp,
         getMeasureTimingInfo
     });
-    const currentRunningBpm = AppState.baseBpm * AppState.speedPercent;
+    const currentRunningBpm = getFollowPlaybackBpm();
     const waitSeconds = beatsToWait * (60 / currentRunningBpm);
+    if (isFollowDynamicActive()) {
+        const dyn = AppState.followDynamic;
+        if (AppState.expectedNotes.length > 0) dyn.groupPos = dyn.nominalClock;
+        dyn.nominalClock += beatsToWait * (60 / (AppState.baseBpm * AppState.speedPercent));
+    }
     const playbackWindowStartSec = AppState.mode === 'wait' ? Tone.now() : AppState.anchorTime;
     globalThis.CompanionPDF?.beginBeat(currentMeasure, currentTimestamp, beatsToWait,
         AppState.mode === 'wait' ? 0 : (playbackWindowStartSec + waitSeconds - Tone.now()) * 1000);
