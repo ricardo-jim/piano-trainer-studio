@@ -1,3 +1,15 @@
+## About this fork
+
+Fork of [Piano Trainer Studio](https://github.com/ztbishop/piano-trainer-studio) by ztbishop (AGPL-3.0).
+I forked it to practice with both hands in Follow Me while the app plays the accompaniment.
+
+Changes (December 2026):
+- Follow Me: practice one or both hands
+- Earlier input with both hands
+- Optional dynamic tempo
+
+Developed with AI assistance.
+
 # Piano Trainer Studio
 
 [Open Piano Trainer Studio](https://www.pianotrainerstudio.com/) and play your first melody with the on-screen keys or a MIDI piano. Practice one hand at a time, slow down a passage and see which notes you got right. It’s free and runs in your browser.
